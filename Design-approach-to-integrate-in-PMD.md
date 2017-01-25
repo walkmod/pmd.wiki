@@ -17,7 +17,7 @@ The problem is to resolve the last analyzed commit, which should correspond to t
 
 However, if we are working creating a feature per branch, this should be parametrized from the CLI (`-P "git.ref=master"`) or resolved by the repository where we store our last analysis. 
 
-Clearly, those issues that appears in modified lines should be reported. However, there are some PMD rule violations, like "Avoid unused local variables" which appear always on the place where a symbol is defined (method, class, variable..). Therefore, if we drop some lines of code and we may forget to remove a variable declaration, this violation should appear, right? But if we are purely filtering issues according the commit of the line we touch, it will never appear because we have not modified the line where this variable is defined.
+Clearly, those issues that appears in modified lines should be reported. However, there are some PMD rule violations, like "Avoid unused local variables" which appear always on the place where a symbol is defined (method, class, variable..). Therefore, if we drop some lines of code and we forget to remove a variable declaration, this violation should appear, right? But if we are purely filtering issues according the commit of the line we touch, it will never appear because we have not modified the line where this variable is defined.
 
 Consequently, we need to check for those issues that belong to untouched parts of code, if already exist or not in our last analysis. In order to retrieve them, I use httpclient and gson libraries. Afterwards, we need to calculate the corresponding line for our current file revision to certainly identify which already appeared.
 
