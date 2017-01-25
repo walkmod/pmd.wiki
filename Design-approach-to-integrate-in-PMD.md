@@ -1,26 +1,25 @@
-Design approach to integrate in PMD
 
 ## how renderer and filters are configured through Ant and CLI. 
 
 One way to do so, is composing renderer the name by ":" or having different flags. Moreover, it is necessary to modify how properties are handled to distinguish between the properties of different renderers. It is also required validate correct compositions. 
 
-pmd pmd -d . -f git:xml -P git.property=xxxx -Pxml.property=yyyy -R ruleset.xml
+`pmd pmd -d . -f git:xml -P git.property=xxxx -Pxml.property=yyyy -R ruleset.xml`
 
 ## how the filter detects what is new code to be analyzed. 
 
 First it is needed to detect if the analyzed file, has been changed.
 
-git diff ${last_analyzed_commit} ${file_with_issues}
+`git diff ${last_analyzed_commit} ${file_with_issues}`
 
 The problem is to resolve the last analyzed commit, which should correspond to the last fetched commit or the last push we made. This information appears when we resolve
 
-git rev-parse origin/{current_branch}
+`git rev-parse origin/{current_branch}`
 
 However, if we are working creating a feature per branch, this should be parametrized (-P "git.ref=master") or resolved by the repository where we store our last analysis. 
 
 Clearly, those issues that appears on those lines whose commit is after the last analysis are new.
 
-git blame ${file}
+`git blame ${file}`
 
 However, there are some PMD rule violations, like "Avoid unused local variables" which appear always on the place where a symbol is defined (method, class, variable..). Therefore, if we drop some lines of code and we may forget to remove a variable declaration, this violation should appear, right? But if we are purely filtering issues according the commit of the line we touch, it will never appear because we have not modified the line where this variable is defined.
 
