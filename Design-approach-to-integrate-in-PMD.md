@@ -1,7 +1,7 @@
 
 ## how renderer and filters are configured through Ant and CLI. 
 
-One way to do so, is composing renderer the name by ":" or having different flags. Moreover, it is necessary to modify how properties are handled to distinguish between the properties of different renderers. It is also required validate correct compositions. 
+I would compose a renderer using a name convention (e.g splitting names by ":"). Moreover, it is necessary to modify how properties are handled to distinguish between the properties of different renderers. It is also required validate correct compositions. 
 
 `pmd pmd -d . -f git:xml -P git.property=xxxx -Pxml.property=yyyy -R ruleset.xml`
 
@@ -15,15 +15,11 @@ The problem is to resolve the last analyzed commit, which should correspond to t
 
 `git rev-parse origin/{current_branch}`
 
-However, if we are working creating a feature per branch, this should be parametrized (-P "git.ref=master") or resolved by the repository where we store our last analysis. 
+However, if we are working creating a feature per branch, this should be parametrized from the CLI (`-P "git.ref=master"`) or resolved by the repository where we store our last analysis. 
 
-Clearly, those issues that appears on those lines whose commit is after the last analysis are new.
+Clearly, those issues that appears in modified lines should be reported. However, there are some PMD rule violations, like "Avoid unused local variables" which appear always on the place where a symbol is defined (method, class, variable..). Therefore, if we drop some lines of code and we may forget to remove a variable declaration, this violation should appear, right? But if we are purely filtering issues according the commit of the line we touch, it will never appear because we have not modified the line where this variable is defined.
 
-`git blame ${file}`
-
-However, there are some PMD rule violations, like "Avoid unused local variables" which appear always on the place where a symbol is defined (method, class, variable..). Therefore, if we drop some lines of code and we may forget to remove a variable declaration, this violation should appear, right? But if we are purely filtering issues according the commit of the line we touch, it will never appear because we have not modified the line where this variable is defined.
-
-Consequently, we need to check for those issues that belong to existing committed lines, already exist or not in our last analysis. In order to retrieve the issues that appear in an specific file from the last analysis, I use httpclient and gson libraries.
+Consequently, we need to check for those issues that belong to untouched parts of code, if already exist or not in our last analysis. In order to retrieve them, I use httpclient and gson libraries. Afterwards, we need to calculate the corresponding line for our current file revision to certainly identify which already appeared.
 
 ## clear identification of trade-offs being made. 
 
